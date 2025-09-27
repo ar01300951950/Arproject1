@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রশাসক ড্যাশবোর্ড - মুভি ম্যানেজমেন্ট</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            background-color: #1a1a1a; 
+            color: #f8f9fa; 
+        }
+        .navbar {
+            background-color: #2c3e50; 
+            border-bottom: 3px solid #e74c3c; 
+        }
+        .navbar-brand, .nav-link {
+            color: #f8f9fa !important;
+        }
+        .navbar-brand:hover, .nav-link:hover {
+            color: #ecf0f1 !important;
+        }
+        .sidebar {
+            background-color: #2c3e50;
+            padding-top: 20px;
+            height: 100vh; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            border-left: 5px solid transparent;
+            transition: background-color 0.2s, border-left-color 0.2s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: #34495e; 
+            border-left-color: #e74c3c; 
+            color: #fff;
+        }
+        .sidebar .sidebar-heading {
+            color: #f8f9fa;
+            font-size: 1.3em;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .content-wrapper {
+            margin-left: 250px; 
+            padding: 20px;
+            min-height: calc(100vh - 56px); 
+        }
+        .card {
+            background-color: #2c3e50; 
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            color: #ecf0f1;
+        }
+        .card-header {
+            background-color: #34495e; 
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #e74c3c; 
+            font-weight: 700;
+        }
+        .form-control, .form-select {
+            background-color: #34495e;
+            border: 1px solid #4a6c8e;
+            color: #ecf0f1;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #34495e;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 0.25rem rgba(231, 76, 60, 0.25);
+            color: #ecf0f1;
+        }
+        .btn-primary {
+            background-color: #e74c3c; 
+            border-color: #e74c3c;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #c0392b; 
+            border-color: #c0392b;
+        }
+        .btn-warning {
+            background-color: #f39c12; 
+            border-color: #f39c12;
+            color: #1a1a1a;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .btn-warning:hover {
+            background-color: #e67e22; 
+            border-color: #e67e22;
+        }
+        .btn-secondary {
+            background-color: #7f8c8d; 
+            border-color: #7f8c8d;
+        }
+        .btn-secondary:hover {
+            background-color: #626a6a;
+            border-color: #626a6a;
+        }
+        .list-group-item {
+            background-color: #34495e !important;
+            border-color: rgba(255,255,255,0.1) !important;
+        }
+
+        /* Logout Screen Style */
+        #logout-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            color: #f8f9fa;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            z-index: 2000;
+        }
+        #logout-screen h1 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Sidebar Toggle FIX */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .content-wrapper {
+                margin-left: 0; 
+            }
+            .navbar-toggler {
+                display: block;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- New Logout Screen -->
+    <div id="logout-screen">
+        <i class="fas fa-user-lock fa-5x mb-4" style="color: #e74c3c;"></i>
+        <h1>সফলভাবে লগ আউট করা হয়েছে</h1>
+        <p class="mb-4">আপনার অ্যাডমিন সেশন এখন শেষ। ডেটা সুরক্ষার জন্য পেজটি বন্ধ করে দিন।</p>
+        <button class="btn btn-primary" onclick="window.location.reload();">পুনরায় সাইন ইন করুন</button>
+    </div>
+
+    <!-- Main Admin Panel Content -->
+    <div id="admin-panel-main">
+
+        <!-- Mobile Navbar & Toggler -->
+        <nav class="navbar navbar-expand-lg navbar-dark d-md-none">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">প্রশাসক ড্যাশবোর্ড</a>
+                <button class="navbar-toggler" type="button" id="sidebar-toggle-btn" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <div class="sidebar d-md-block" id="sidebar-menu">
+            <h2 class="sidebar-heading">PREMIUM MOVIE অ্যাডমিন</h2>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="add-movie">
+                        <i class="fas fa-plus-circle me-2"></i>নতুন মুভি যোগ করুন
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="manage-movies">
+                        <i class="fas fa-film me-2"></i>মুভি ম্যানেজ করুন
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="settings">
+                        <i class="fas fa-cogs me-2"></i>সাইট সেটিংস
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="index.html" target="_blank">
+                        <i class="fas fa-external-link-alt me-2"></i>সাইট দেখুন
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" id="logout-link">
+                        <i class="fas fa-sign-out-alt me-2"></i>লগ আউট
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="content-wrapper" id="content-area">
+            
+            <section id="dashboard-section" class="fade-in">
+                <div class="card">
+                    <div class="card-header">ড্যাশবোর্ড ওভারভিউ</div>
+                    <div class="card-body">
+                        <p>অ্যাডমিন প্যানেলে স্বাগতম! ডেটাবেসে ডেটা যোগ ও পরিবর্তন করার জন্য প্রস্তুত।</p>
+                        <div class="row text-center mt-4">
+                            <div class="col-md-4 mb-3">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body">
+                                        <i class="fas fa-film fa-3x mb-2"></i>
+                                        <h5 class="card-title">মোট মুভি</h5>
+                                        <p class="card-text fs-4" id="total-movies">0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                <div class="card bg-warning text-dark">
+                                    <div class="card-body">
+                                        <i class="fas fa-user-shield fa-3x mb-2"></i>
+                                        <h5 class="card-title">আপনার ব্যবহারকারী আইডি (প্রশাসক)</h5>
+                                        <!-- This will display the configured user ID -->
+                                        <p class="card-text fs-6" id="admin-user-id">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="add-movie-section" class="fade-in" style="display: none;">
+                <div class="card">
+                    <div class="card-header" id="add-movie-header">নতুন মুভি যোগ করুন</div>
+                    <div class="card-body">
+                        <form id="movie-form">
+                            <input type="hidden" id="movieId" value="">
+                            <div class="mb-3">
+                                <label for="movieTitle" class="form-label">মুভির নাম</label>
+                                <input type="text" class="form-control" id="movieTitle" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="releaseDate" class="form-label">রিলিজ ডেট (YYYY-MM-DD)</label>
+                                <input type="text" class="form-control" id="releaseDate" placeholder="যেমন: 2024-05-15">
+                            </div>
+                            <div class="mb-3">
+                                <label for="genres" class="form-label">ধরণ (কমা দিয়ে আলাদা করুন)</label>
+                                <input type="text" class="form-control" id="genres" placeholder="যেমন: অ্যাকশন, থ্রিলার">
+                            </div>
+                            <div class="mb-3">
+                                <label for="rating" class="form-label">রেটিং (1-10)</label>
+                                <input type="number" class="form-control" id="rating" min="1" max="10" step="0.1" placeholder="যেমন: 7.5">
+                            </div>
+                            <!-- GEMINI INTEGRATION AREA -->
+                            <div class="mb-3">
+                                <label for="description" class="form-label">বিস্তারিত বর্ণনা</label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="description" rows="4"></textarea>
+                                    <button type="button" class="btn btn-warning" id="generate-description-btn" title="AI ব্যবহার করে বর্ণনা তৈরি করুন">
+                                        <i class="fas fa-magic me-2"></i>✨ বর্ণনা তৈরি করুন
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- END GEMINI INTEGRATION AREA -->
+                            <div class="mb-3">
+                                <label for="posterUrl" class="form-label">পোস্টার URL</label>
+                                <input type="url" class="form-control" id="posterUrl" placeholder="https://example.com/poster.jpg">
+                            </div>
+                            <div class="mb-3">
+                                <label for="trailerUrl" class="form-label">ট্রেলার YouTube এম্বেড URL</label>
+                                <input type="url" class="form-control" id="trailerUrl" placeholder="https://www.youtube.com/watch?v=VIDEO_ID অথবা https://www.youtube.com/embed/VIDEO_ID">
+                            </div>
+                            <div class="mb-3">
+                                <label for="downloadLink" class="form-label">ডাউনলোড লিংক</label>
+                                <input type="url" class="form-control" id="downloadLink" placeholder="https://example.com/download.mp4">
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="movie-submit-btn"><i class="fas fa-save me-2"></i>মুভি সংরক্ষণ করুন</button>
+                            <button type="button" class="btn btn-secondary" id="movie-cancel-btn" style="display:none;"><i class="fas fa-times me-2"></i>বাতিল করুন</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="manage-movies-section" class="fade-in" style="display: none;">
+                <div class="card">
+                    <div class="card-header">মুভি ম্যানেজ করুন (মোট: <span id="managed-movie-count">0</span>)</div>
+                    <div class="card-body">
+                        <p>রিয়েল-টাইমে Firebase থেকে ডেটা লোড হচ্ছে:</p>
+                        <ul class="list-group" id="movie-list-container">
+                            <li class="list-group-item bg-dark text-light">ডেটা লোড হচ্ছে...</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="settings-section" class="fade-in" style="display: none;">
+                <div class="card">
+                    <div class="card-header">সাইট সেটিংস</div>
+                    <div class="card-body">
+                        <p class="alert alert-info">সেটিংস ডেটা আপনার ব্যক্তিগত ডেটাবেসে (`/artifacts/{appId}/users/{userId}/settings`) সেভ করা হবে।</p>
+                        <form id="settings-form">
+                            <div class="mb-3">
+                                <label for="siteTitle" class="form-label">সাইটের শিরোনাম</label>
+                                <input type="text" class="form-control" id="siteTitle" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="headerBackground" class="form-label">হেডার ব্যাকগ্রাউন্ড ইমেজ URL</label>
+                                <input type="url" class="form-control" id="headerBackground">
+                            </div>
+                            <div class="mb-3">
+                                <label for="telegramLink" class="form-label">টেলিগ্রাম লিংক</label>
+                                <input type="url" class="form-control" id="telegramLink">
+                            </div>
+                            <div class="mb-3">
+                                <label for="facebookLink" class="form-label">ফেসবুক লিংক</label>
+                                <input type="url" class="form-control" id="facebookLink">
+                            </div>
+                            <div class="mb-3">
+                                <label for="whatsappLink" class="form-label">হোয়াটসঅ্যাপ লিংক</label>
+                                <input type="url" class="form-control" id="whatsappLink">
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>সেটিংস সংরক্ষণ করুন</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, addDoc, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Uncomment for Firebase debugging
+        // setLogLevel('Debug'); 
+
+        // --- GLOBAL VARIABLES & FALLBACKS ---
+        
+        // 1. Firebase Config: Use Canvas config or the user-provided config as a fallback.
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                // USER-PROVIDED CONFIGURATION START
+                apiKey: "AIzaSyACiEsH8rQytJMDknR2BmveG_L9dc59RRo",
+                authDomain: "web-app-fcbf3.firebaseapp.com",
+                databaseURL: "https://web-app-fcbf3-default-rtdb.firebaseio.com",
+                projectId: "web-app-fcbf3",
+                storageBucket: "web-app-fcbf3.firebasestorage.app",
+                messagingSenderId: "856826751705",
+                appId: "1:856826751705:web:487f3f05c6af6990a2ecc8",
+                measurementId: "G-6MYYRGVLWW"
+                // USER-PROVIDED CONFIGURATION END
+            };
+
+        // 2. App ID: Use Canvas app ID or project ID fallback
+        const appId = typeof __app_id !== 'undefined' ? __app_id : firebaseConfig.projectId;
+        
+        // 3. Auth Token: Use Canvas token or null
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+
+        let app, db, auth, userId = null;
+        let isAuthReady = false; // New state to track if auth is complete
+        let allMovies = [];
+        let isFirebaseInitialized = false;
+
+        // --- GEMINI API SETUP (API Key left empty, Canvas provides it) ---
+        const GEMINI_API_KEY = "";
+        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=" + GEMINI_API_KEY;
+
+
+        // --- AUTHENTICATION & INITIALIZATION ---
+        const initializeFirebase = async () => {
+            document.getElementById('admin-user-id').textContent = 'প্রাথমিকীকরণ চলছে...';
+            try {
+                if (!firebaseConfig || !firebaseConfig.apiKey) {
+                    console.error("Firebase config is missing.");
+                    document.getElementById('admin-user-id').textContent = 'Firebase কনফিগারেশন অনুপস্থিত';
+                    isAuthReady = true; // Still mark as ready even if failed, to stop infinite loading
+                    return; 
+                }
+                
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                isFirebaseInitialized = true; 
+
+                // Sign in with custom token or anonymously
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('admin-user-id').textContent = userId;
+                        // Load data and listeners after authentication
+                        loadMoviesRealtime();
+                    } else {
+                        console.log("Signed out or anonymous user.");
+                        userId = 'Anonymous-User-' + crypto.randomUUID(); // Fallback random ID
+                        document.getElementById('admin-user-id').textContent = userId + ' (অজ্ঞাত)';
+                    }
+                    isAuthReady = true; // IMPORTANT: Mark authentication as ready
+                });
+
+            } catch (error) {
+                console.error("Firebase Initialization Error:", error);
+                document.getElementById('admin-user-id').textContent = `ত্রুটি: ${error.message}`;
+                isAuthReady = true; // Mark as ready even on error
+            }
+        };
+
+        // --- FIRESTORE DATA HANDLING (Movies - Public Collection) ---
+        // Public path for movies: /artifacts/{appId}/public/data/movies
+        const getMovieCollectionRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'movies');
+
+        const loadMoviesRealtime = () => {
+            if (!isFirebaseInitialized) return;
+
+            const movieCollectionRef = getMovieCollectionRef();
+
+            onSnapshot(movieCollectionRef, (snapshot) => {
+                const fetchedMovies = [];
+                snapshot.forEach(doc => {
+                    fetchedMovies.push({ id: doc.id, ...doc.data() });
+                });
+                allMovies = fetchedMovies;
+                renderMovieList();
+            }, (error) => {
+                console.error("Error fetching movies:", error);
+                document.getElementById('movie-list-container').innerHTML = `<li class="list-group-item bg-danger text-white">মুভি লোড করতে ব্যর্থ: ${error.message}</li>`;
+            });
+        };
+
+        const renderMovieList = () => {
+            const listContainer = document.getElementById('movie-list-container');
+            const totalMoviesSpan = document.getElementById('total-movies');
+            const managedMovieCountSpan = document.getElementById('managed-movie-count');
+
+            listContainer.innerHTML = '';
+            totalMoviesSpan.textContent = allMovies.length;
+            managedMovieCountSpan.textContent = allMovies.length;
+
+            if (allMovies.length === 0) {
+                listContainer.innerHTML = '<li class="list-group-item bg-dark text-light">বর্তমানে কোনো মুভি ডেটাবেসে নেই।</li>';
+                return;
+            }
+
+            allMovies.forEach(movie => {
+                const listItem = document.createElement('li');
+                listItem.className = 'list-group-item d-flex justify-content-between align-items-center bg-dark text-light mt-2';
+                listItem.innerHTML = `
+                    ${movie.title}
+                    <div>
+                        <button class="btn btn-sm btn-info me-2 edit-btn" data-id="${movie.id}"><i class="fas fa-edit"></i> এডিট</button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${movie.id}"><i class="fas fa-trash"></i> ডিলিট</button>
+                    </div>
+                `;
+                listContainer.appendChild(listItem);
+            });
+
+            // Attach event listeners to newly created buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', handleEditMovie));
+            document.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', handleDeleteMovie));
+        };
+
+        const handleSaveMovie = async (e) => {
+            e.preventDefault();
+            
+            // Check if Firebase is ready before saving
+            if (!isAuthReady || !isFirebaseInitialized) { 
+                alert('Firebase বা ব্যবহারকারীর আইডি প্রস্তুত নয়। ডেটা সংরক্ষণ করা যাবে না। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন এবং আবার চেষ্টা করুন।'); 
+                return; 
+            }
+            if (!userId) {
+                alert('ব্যবহারকারীর আইডি সনাক্ত করা যায়নি। ডেটা সংরক্ষণ করা যাবে না।');
+                return;
+            }
+
+
+            const movieId = document.getElementById('movieId').value;
+            const movieData = {
+                title: document.getElementById('movieTitle').value,
+                releaseDate: document.getElementById('releaseDate').value,
+                genres: document.getElementById('genres').value,
+                rating: parseFloat(document.getElementById('rating').value) || null,
+                description: document.getElementById('description').value,
+                posterUrl: document.getElementById('posterUrl').value,
+                trailerUrl: document.getElementById('trailerUrl').value,
+                downloadLink: document.getElementById('downloadLink').value
+            };
+
+            // Basic input validation
+            if (!movieData.title || !movieData.description) {
+                alert('মুভির নাম এবং বর্ণনা অবশ্যই পূরণ করতে হবে।');
+                return;
+            }
+
+
+            const movieCollectionRef = getMovieCollectionRef();
+            const submitBtn = document.getElementById('movie-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>সংরক্ষণ করা হচ্ছে...';
+
+            try {
+                if (movieId) {
+                    // Update existing movie
+                    await setDoc(doc(movieCollectionRef, movieId), movieData);
+                    console.log('মুভিটি সফলভাবে আপডেট করা হয়েছে!');
+                } else {
+                    // Add new movie
+                    await addDoc(movieCollectionRef, movieData);
+                    console.log('নতুন মুভি সফলভাবে যোগ করা হয়েছে!');
+                }
+                resetMovieForm();
+                showSection('manage-movies');
+            } catch (error) {
+                console.error("Error saving movie:", error);
+                // Use custom UI or console log instead of alert in production
+                alert(`মুভি সংরক্ষণ করতে ব্যর্থ: ${error.message}`); 
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i>মুভি সংরক্ষণ করুন';
+            }
+        };
+
+        const handleEditMovie = (e) => {
+            const movieId = e.currentTarget.getAttribute('data-id');
+            const movie = allMovies.find(m => m.id === movieId);
+            
+            if (movie) {
+                // Populate form fields
+                document.getElementById('movieId').value = movie.id;
+                document.getElementById('movieTitle').value = movie.title || '';
+                document.getElementById('releaseDate').value = movie.releaseDate || '';
+                document.getElementById('genres').value = movie.genres || '';
+                document.getElementById('rating').value = movie.rating || '';
+                document.getElementById('description').value = movie.description || '';
+                document.getElementById('posterUrl').value = movie.posterUrl || '';
+                document.getElementById('trailerUrl').value = movie.trailerUrl || '';
+                document.getElementById('downloadLink').value = movie.downloadLink || '';
+
+                // Change UI state
+                document.getElementById('add-movie-header').textContent = 'মুভি এডিট করুন';
+                document.getElementById('movie-submit-btn').innerHTML = '<i class="fas fa-save me-2"></i>আপডেট করুন';
+                document.getElementById('movie-cancel-btn').style.display = 'inline-block';
+                showSection('add-movie');
+            }
+        };
+
+        const handleDeleteMovie = async (e) => {
+            if (!isAuthReady || !isFirebaseInitialized || !userId) { 
+                alert('Firebase বা ব্যবহারকারীর আইডি প্রস্তুত নয়। ডিলিট করা যাবে না।');
+                console.error('Firebase or User ID not ready for deletion.'); 
+                return; 
+            }
+            
+            // Custom confirmation logic
+            if (window.confirm('আপনি কি নিশ্চিত যে আপনি এই মুভিটি ডিলিট করতে চান?')) {
+                const movieId = e.currentTarget.getAttribute('data-id');
+                try {
+                    await deleteDoc(doc(getMovieCollectionRef(), movieId));
+                    // UI update handled by onSnapshot
+                } catch (error) {
+                    console.error("Error deleting movie:", error);
+                    alert(`মুভি ডিলিট করতে ব্যর্থ: ${error.message}`);
+                }
+            }
+        };
+
+        const resetMovieForm = () => {
+            document.getElementById('movie-form').reset();
+            document.getElementById('movieId').value = '';
+            document.getElementById('add-movie-header').textContent = 'নতুন মুভি যোগ করুন';
+            document.getElementById('movie-submit-btn').innerHTML = '<i class="fas fa-save me-2"></i>মুভি সংরক্ষণ করুন';
+            document.getElementById('movie-cancel-btn').style.display = 'none';
+        };
+        
+        // --- FIRESTORE DATA HANDLING (Settings - Private Collection) ---
+        // Private path for settings: /artifacts/{appId}/users/{userId}/settings/site_config
+        const getSettingsDocRef = () => doc(db, 'artifacts', appId, 'users', userId, 'settings', 'site_config');
+
+        const populateSettingsForm = async () => {
+             if (!isAuthReady || !userId || !isFirebaseInitialized) {
+                console.warn("User ID or Firebase not available yet for settings.");
+                document.getElementById('settings-form').reset(); 
+                return;
+            }
+            try {
+                const settingsDoc = await getDoc(getSettingsDocRef());
+                if (settingsDoc.exists()) {
+                    const settings = settingsDoc.data();
+                    document.getElementById('siteTitle').value = settings.siteTitle || '';
+                    document.getElementById('headerBackground').value = settings.headerBackground || '';
+                    document.getElementById('telegramLink').value = settings.telegramLink || '';
+                    document.getElementById('facebookLink').value = settings.facebookLink || '';
+                    document.getElementById('whatsappLink').value = settings.whatsappLink || '';
+                }
+            } catch(error) {
+                 console.error("Failed to populate settings form:", error);
+                 alert('সেটিংস লোড করতে ব্যর্থ।');
+            }
+        };
+
+
+        const handleSaveSettings = async (e) => {
+            e.preventDefault();
+            if (!isAuthReady || !isFirebaseInitialized || !userId) { 
+                alert('Firebase বা ব্যবহারকারীর আইডি প্রস্তুত নয়। সেটিংস সংরক্ষণ করা যাবে না।'); 
+                return; 
+            }
+
+            const settingsData = {
+                siteTitle: document.getElementById('siteTitle').value,
+                headerBackground: document.getElementById('headerBackground').value,
+                telegramLink: document.getElementById('telegramLink').value,
+                facebookLink: document.getElementById('facebookLink').value,
+                whatsappLink: document.getElementById('whatsappLink').value,
+            };
+
+            try {
+                await setDoc(getSettingsDocRef(), settingsData);
+                console.log('সেটিংস সফলভাবে সংরক্ষণ করা হয়েছে।');
+                alert('সেটিংস সফলভাবে সংরক্ষণ করা হয়েছে।');
+            } catch (error) {
+                console.error("Error saving settings:", error);
+                alert(`সেটিংস সংরক্ষণ করতে ব্যর্থ: ${error.message}`);
+            }
+        };
+
+        // --- LLM INTEGRATION: DESCRIPTION GENERATOR ---
+        const generateDescriptionWithGemini = async () => {
+            const title = document.getElementById('movieTitle').value;
+            const genres = document.getElementById('genres').value;
+            const rating = document.getElementById('rating').value;
+            const descriptionField = document.getElementById('description');
+            const generateBtn = document.getElementById('generate-description-btn');
+            
+            if (!title) {
+                alert('মুভির নাম (Title) লিখুন, তারপর বর্ণনা তৈরি করতে ক্লিক করুন।');
+                return;
+            }
+
+            // Set loading state
+            const originalText = generateBtn.innerHTML;
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>তৈরি হচ্ছে...';
+
+            const userQuery = `Write a compelling plot summary/description for a movie.
+Title: ${title}
+Genres: ${genres || 'Unknown'}
+Rating: ${rating ? rating + '/10' : 'Not rated'}
+The summary should be concise, intriguing, and written in Bangla. Do not include a title or rating in the final output.`;
+
+            const systemPrompt = "You are a professional movie critic and marketing copywriter. Your task is to generate a concise, intriguing plot summary in Bangla based on the provided movie details. The summary must be spoiler-free and ready to be used as a movie description.";
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            let response;
+            let success = false;
+            let retries = 0;
+            const maxRetries = 3;
+            let delay = 1000;
+
+            while (retries < maxRetries && !success) {
+                try {
+                    response = await fetch(GEMINI_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        success = true;
+                    } else if (response.status === 429) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; 
+                        retries++;
+                    } else {
+                        throw new Error(`API returned status ${response.status}`);
+                    }
+                } catch (error) {
+                    if (retries < maxRetries - 1) {
+                         await new Promise(resolve => setTimeout(resolve, delay));
+                         delay *= 2;
+                    }
+                    retries++;
+                }
+            }
+
+            // Restore UI state
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = originalText;
+
+            if (success) {
+                try {
+                    const result = await response.json();
+                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (generatedText) {
+                        descriptionField.value = generatedText.trim(); 
+                    } else {
+                        alert('এআই কোনো বর্ণনা তৈরি করতে পারেনি।');
+                    }
+                } catch (e) {
+                    alert('এআই থেকে প্রতিক্রিয়া প্রক্রিয়াকরণে ত্রুটি।');
+                }
+            } else {
+                alert('এআই সার্ভিসের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
+            }
+        };
+
+        // --- LOGOUT LOGIC ---
+        const handleLogout = async (e) => {
+            e.preventDefault();
+            if (!isFirebaseInitialized) {
+                document.getElementById('admin-panel-main').style.display = 'none';
+                document.getElementById('logout-screen').style.display = 'flex';
+                return;
+            }
+
+            try {
+                await signOut(auth);
+                document.getElementById('admin-panel-main').style.display = 'none';
+                document.getElementById('logout-screen').style.display = 'flex';
+            } catch (error) {
+                console.error("Logout Error:", error);
+                alert(`লগ আউট করতে ব্যর্থ: ${error.message}`);
+            }
+        };
+
+
+        // --- UI & NAVIGATION LOGIC ---
+        const showSection = (sectionId) => {
+            const sections = document.querySelectorAll('#content-area section');
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
+            
+            sections.forEach(section => {
+                section.style.display = 'none';
+                section.classList.remove('fade-in');
+            });
+            const targetSection = document.getElementById(sectionId + '-section');
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                targetSection.classList.add('fade-in');
+            }
+
+            sidebarLinks.forEach(item => item.classList.remove('active'));
+            const activeLink = document.querySelector(`.sidebar .nav-link[data-section="${sectionId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            if (sectionId === 'settings') {
+                populateSettingsForm(); // Load settings data when the section is shown
+            } else if (sectionId === 'add-movie') {
+                resetMovieForm(); // Reset form when navigating to Add Movie
+            }
+            
+            // Close the sidebar on mobile after clicking a link
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('sidebar-menu');
+                sidebar.classList.remove('active');
+            }
+        };
+
+        // --- SIDEBAR TOGGLE FIX JS ---
+        const setupSidebarToggle = () => {
+            const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            const sidebar = document.getElementById('sidebar-menu');
+
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('active');
+                });
+            }
+        };
+
+
+        // Attach Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup mobile sidebar toggle
+            setupSidebarToggle();
+
+            // Sidebar Navigation
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionToShow = this.getAttribute('data-section');
+                    if (sectionToShow) {
+                        showSection(sectionToShow);
+                    }
+                });
+            });
+
+            // Form Submissions
+            document.getElementById('movie-form').addEventListener('submit', handleSaveMovie);
+            document.getElementById('movie-cancel-btn').addEventListener('click', resetMovieForm);
+            document.getElementById('settings-form').addEventListener('submit', handleSaveSettings);
+            
+            // Logout functionality
+            document.getElementById('logout-link').addEventListener('click', handleLogout);
+
+            // Gemini Feature
+            document.getElementById('generate-description-btn').addEventListener('click', generateDescriptionWithGemini);
+
+
+            // Initial load
+            showSection('dashboard');
+        });
+
+        // Initialize Firebase on page load
+        initializeFirebase();
+    </script>
+</body>
+</html>
